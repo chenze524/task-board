@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>任务看板 · Flask 示例项目</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <div class="page">
+
+    <!-- 顶部标题区 -->
+    <header class="hero">
+      <p class="eyebrow">FLASK + SQLITE 示例项目</p>
+      <h1>任务看板</h1>
+      <p class="subtitle">页面用 fetch 调用 REST API，API 用 Flask 编写，数据存进 SQLite —— 一个最小但完整的前后端示例。</p>
+    </header>
+
+    <main class="layout">
+
+      <!-- ============ 左侧：任务区 ============ -->
+      <section class="panel tasks-panel" aria-label="任务列表">
+
+        <!-- 添加任务表单 -->
+        <form id="task-form" class="composer" autocomplete="off">
+          <input id="task-input" class="composer-input" type="text" maxlength="100"
+                 placeholder="今天想完成什么？" aria-label="任务标题" required>
+          <select id="task-priority" class="composer-priority" aria-label="优先级">
+            <option value="high">高优先级</option>
+            <option value="medium" selected>中优先级</option>
+            <option value="low">低优先级</option>
+          </select>
+          <button class="btn-primary" type="submit">添加</button>
+        </form>
+
+        <!-- 筛选栏 -->
+        <div class="toolbar">
+          <div class="filters" role="tablist" aria-label="按状态筛选">
+            <button class="filter is-active" type="button" data-status="all" role="tab" aria-selected="true">
+              全部 <span class="count" id="count-all">0</span>
+            </button>
+            <button class="filter" type="button" data-status="active" role="tab" aria-selected="false">
+              进行中 <span class="count" id="count-active">0</span>
+            </button>
+            <button class="filter" type="button" data-status="done" role="tab" aria-selected="false">
+              已完成 <span class="count" id="count-done">0</span>
+            </button>
+          </div>
+          <button id="clear-done" class="btn-ghost" type="button">清除已完成</button>
+        </div>
+
+        <!-- 任务列表：内容由 static/js/app.js 渲染 -->
+        <ul id="task-list" class="task-list" aria-live="polite"></ul>
+
+        <!-- 空状态 -->
+        <div id="empty-state" class="empty-state" hidden>
+          <div class="empty-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor"
+                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 11l3 3 8-8"></path>
+              <path d="M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9"></path>
+            </svg>
+          </div>
+          <p id="empty-text">还没有任务，先添加一条吧。</p>
+        </div>
+      </section>
+
+      <!-- ============ 右侧：统计区 ============ -->
+      <aside class="panel stats-panel" aria-label="任务统计">
+        <h2>完成情况</h2>
+
+        <!-- 完成率环形图（SVG 圆环进度） -->
+        <div class="ring-wrap">
+          <svg class="ring" viewBox="0 0 120 120" aria-hidden="true">
+            <defs>
+              <linearGradient id="ring-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#4f6bf5"></stop>
+                <stop offset="100%" stop-color="#8b5cf6"></stop>
+              </linearGradient>
+            </defs>
+            <circle class="ring-track" cx="60" cy="60" r="52"></circle>
+            <circle id="ring-progress" class="ring-progress" cx="60" cy="60" r="52"></circle>
+          </svg>
+          <div class="ring-label">
+            <strong id="rate">0%</strong>
+            <span>完成率</span>
+          </div>
+        </div>
+
+        <!-- 三个数字统计 -->
+        <div class="stat-grid">
+          <div class="stat">
+            <strong id="stat-total">0</strong>
+            <span>全部</span>
+          </div>
+          <div class="stat">
+            <strong id="stat-active">0</strong>
+            <span>进行中</span>
+          </div>
+          <div class="stat stat-done">
+            <strong id="stat-done">0</strong>
+            <span>已完成</span>
+          </div>
+        </div>
+
+        <!-- 优先级分布条形图 -->
+        <div class="bars">
+          <h3>优先级分布</h3>
+          <div class="bar-row" data-priority="high">
+            <span class="bar-name">高</span>
+            <div class="bar-track"><div class="bar-fill fill-high"></div></div>
+            <span class="bar-value">0</span>
+          </div>
+          <div class="bar-row" data-priority="medium">
+            <span class="bar-name">中</span>
+            <div class="bar-track"><div class="bar-fill fill-medium"></div></div>
+            <span class="bar-value">0</span>
+          </div>
+          <div class="bar-row" data-priority="low">
+            <span class="bar-name">低</span>
+            <div class="bar-track"><div class="bar-fill fill-low"></div></div>
+            <span class="bar-value">0</span>
+          </div>
+        </div>
+
+        <p class="hint">数据保存在服务器端的 SQLite 数据库（<code>data/tasks.db</code>）里，刷新页面或重启服务都不会丢失。</p>
+      </aside>
+    </main>
+
+    <footer class="footer">Flask + SQLite 示例项目 · 接口文档见 README.md</footer>
+  </div>
+
+  <!-- 轻提示 -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
